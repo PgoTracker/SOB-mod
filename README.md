@@ -1,0 +1,11 @@
+# Splits Sum of Best
+
+A BepInEx mod for Flipping is Hard's built-in speedrun splits. It adds an `SOB` column beside `PB`. Each row shows the cumulative Sum of Best through that split. The mod stores the fastest time for each segment across runs; a row shows `--:--` until every segment through that row has a recorded time.
+
+The first time a map's splits appear, the mod seeds its data from the game's existing personal best. Later completed segments can improve the Sum of Best even if the whole run does not beat the personal best. The game's Reset Splits action also clears this mod's data for that map.
+
+When a completed segment beats its previous segment best, that row's time, difference, and SOB value turn gold for the rest of the run.
+
+Data is stored separately in the game's `BepInEx/config/fih.sumofbest/<map id>.json`. The mod does not change the game's personal best file.
+
+Build with `dotnet build SumOfBestMod.csproj -c Release`. By default, the project looks for the game at `D:\SteamLibrary\steamapps\common\Flipping is Hard`; pass `-p:GameDir="<game directory>"` if it is installed elsewhere. Install `bin/Release/net6.0/SumOfBestMod.dll` in the game's `BepInEx/plugins/SumOfBestMod/` directory.
