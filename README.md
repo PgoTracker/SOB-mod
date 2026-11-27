@@ -6,6 +6,8 @@ The first time a map's splits appear, the mod seeds its data from the game's exi
 
 When a completed segment beats its previous segment best, that row's time, difference, and SOB value turn gold for the rest of the run.
 
+When the local Steam lobby member reports trainer use through `fih_trainer_used_v1=1`, the mod keeps displaying saved SOB times and skips recording new segment bests for that lobby membership. Another player's flag does not affect your saves. Detection requires the reporting trainer and an active Steam lobby.
+
 Data is stored separately in the game's `BepInEx/config/fih.sumofbest/<map id>.json`. The mod does not change the game's personal best file.
 
 Build with `dotnet build SumOfBestMod.csproj -c Release`. By default, the project looks for the game at `D:\SteamLibrary\steamapps\common\Flipping is Hard`; pass `-p:GameDir="<game directory>"` if it is installed elsewhere. Install `bin/Release/net6.0/SumOfBestMod.dll` in the game's `BepInEx/plugins/SumOfBestMod/` directory.

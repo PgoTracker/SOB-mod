@@ -4,8 +4,10 @@ using BepInEx;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using EHS;
+using EHS.Steam;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
+using Steamworks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +17,8 @@ namespace SumOfBestMod;
 [BepInPlugin("fih.splits.sumofbest", "Splits Sum of Best", "1.2.0")]
 public sealed class Plugin : BasePlugin
 {
+    private const string TrainerUsageKey = "fih_trainer_used_v1";
+    private static SteamManager steamManager;
     private const string ColumnName = "SumOfBestText";
     private const float ColumnWidth = 72f;
     private const float ColumnSpacing = 8f;
@@ -77,12 +81,13 @@ public sealed class Plugin : BasePlugin
                 if (row.HasBestTime && Valid(row.BestTime))
                     pb[i] = row.BestTime;
             }
-            if (Array.TrueForAll(completed, time => !time.HasValue))
+            var canStore = CanStoreSumOfBest();
+            if (!canStore || Array.TrueForAll(completed, time => !time.HasValue))
                 goldCompletions.Clear();
 
             var changed = false;
             var newGoldRows = new bool[rows.Count];
-            for (var i = 0; i < rows.Count; i++)
+            for (var i = 0; canStore && i < rows.Count; i++)
             {
                 if (ids[i] < 0) continue;
                 var hadPreviousBest = data.Segments.TryGetValue(ids[i], out var previousBest);
@@ -126,6 +131,22 @@ public sealed class Plugin : BasePlugin
         {
             Logger.LogWarning($"Could not update Sum of Best: {ex.Message}");
         }
+    }
+
+    private static bool CanStoreSumOfBest()
+    {
+        if (!SteamManagerBase.Initialized)
+            return true;
+
+        if (steamManager == null)
+            steamManager = UnityEngine.Object.FindObjectOfType<SteamManager>();
+
+        if (steamManager == null || !steamManager.IsInLobby)
+            return true;
+
+        var lobby = steamManager.CurrentLobbySteamId;
+        return lobby.m_SteamID == 0 ||
+            SteamMatchmaking.GetLobbyMemberData(lobby, SteamUser.GetSteamID(), TrainerUsageKey) != "1";
     }
 
     private static bool TrySegment(double?[] cumulative, int index, out double segment)
