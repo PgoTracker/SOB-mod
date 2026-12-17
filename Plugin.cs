@@ -31,6 +31,31 @@ public sealed class Plugin : BasePlugin
     private static double?[] cumulativeSums = Array.Empty<double?>();
     private static bool[] goldRows = Array.Empty<bool>();
 
+    private static readonly List<GameObject> Columns = new();
+    private static readonly List<RectTransform> Expanded = new();
+    private static readonly Dictionary<TextMeshProUGUI, Color> Tinted = new();
+
+    public override bool Unload()
+    {
+        new Harmony("fih.splits.sumofbest").UnpatchSelf();
+        foreach (var column in Columns)
+            if (column != null) UnityEngine.Object.DestroyImmediate(column);
+        foreach (var root in Expanded)
+            if (root != null) root.sizeDelta -= new Vector2(ColumnWidth + ColumnSpacing, 0);
+        foreach (var pair in Tinted)
+            if (pair.Key != null && pair.Key.color == Gold) pair.Key.color = pair.Value;
+        Columns.Clear();
+        Expanded.Clear();
+        Tinted.Clear();
+        Maps.Clear();
+        GoldCompletions.Clear();
+        OriginalCurrentColors.Clear();
+        cumulativeSums = Array.Empty<double?>();
+        goldRows = Array.Empty<bool>();
+        steamManager = null;
+        return true;
+    }
+
     public override void Load()
     {
         Logger = Log;
@@ -178,6 +203,7 @@ public sealed class Plugin : BasePlugin
                 {
                     if (header.Find(ColumnName) == null)
                     {
+                        Expanded.Add(root);
                         var size = root.sizeDelta;
                         root.sizeDelta = new Vector2(size.x + ColumnWidth + ColumnSpacing, size.y);
                     }
@@ -206,9 +232,14 @@ public sealed class Plugin : BasePlugin
                     {
                         if (!OriginalCurrentColors.ContainsKey(rowId))
                             OriginalCurrentColors[rowId] = row.currentText.color;
+                        Tinted.TryAdd(row.currentText, row.currentText.color);
                         row.currentText.color = Gold;
                     }
-                    if (row.deltaText != null) row.deltaText.color = Gold;
+                    if (row.deltaText != null)
+                    {
+                        Tinted.TryAdd(row.deltaText, row.deltaText.color);
+                        row.deltaText.color = Gold;
+                    }
                 }
                 else if (OriginalCurrentColors.TryGetValue(rowId, out var originalColor))
                 {
@@ -231,6 +262,7 @@ public sealed class Plugin : BasePlugin
         {
             var go = new GameObject(ColumnName, Il2CppType.Of<RectTransform>(),
                 Il2CppType.Of<TextMeshProUGUI>(), Il2CppType.Of<LayoutElement>());
+            Columns.Add(go);
             go.transform.SetParent(parent, false);
             text = go.GetComponent<TextMeshProUGUI>();
             text.font = template.font;
