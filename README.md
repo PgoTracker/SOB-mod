@@ -10,4 +10,4 @@ When the local Steam lobby member reports trainer use through `fih_trainer_used_
 
 Data is stored separately in the game's `BepInEx/config/fih.sumofbest/<map id>.json`. The mod does not change the game's personal best file.
 
-Build with `dotnet build SumOfBestMod.csproj -c Release`. By default, the project looks for the game at `D:\SteamLibrary\steamapps\common\Flipping is Hard`; pass `-p:GameDir="<game directory>"` if it is installed elsewhere. Install `bin/Release/net6.0/SumOfBestMod.dll` in the game's `BepInEx/plugins/SumOfBestMod/` directory.
+Build with `dotnet build SumOfBestMod.csproj -c Release`. By default, the project looks for the game at `D:\SteamLibrary\steamapps\common\Flipping is Hard`; pass `-p:GameDir="<game directory>"` if it is installed elsewhere. For live reload, use Discovery with ScriptEngine or install `bin/Release/net6.0/SumOfBestMod.dll` in `BepInEx/scripts/SumOfBestMod/`. Keep only one copy. If updating an existing plugins installation, uninstall the old copy, restart and reinstall through Discovery to switch to scripts. Back up `BepInEx/config/fih.sumofbest/` first.
